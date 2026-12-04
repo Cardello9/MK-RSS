@@ -2,7 +2,7 @@
 /**
  * Displays front views.
  * php version 8.2.4
- * 
+ *
  * @category Controller
  * @package  MK\rss\Controller
  * @author   Maciej Kardel <maciej.kardel@gmail.com>
@@ -15,10 +15,9 @@ namespace App\Controller;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
-use App\Controller\BaseController;
 use App\Service\CategoryService;
-use App\Service\RssService;
 use App\Service\ConfigurationService;
+use App\Service\RssProviderInterface;
 
 /**
  * Shows news from RSS,
@@ -32,22 +31,38 @@ use App\Service\ConfigurationService;
 class RssController extends BaseController
 {
     /**
+     * @param CategoryService       $categoryService      category configuration
+     * @param ConfigurationService  $configurationService application configuration
+     * @param RssProviderInterface  $rssProvider          RSS news provider
+     */
+    public function __construct(
+        CategoryService $categoryService,
+        ConfigurationService $configurationService,
+        private RssProviderInterface $rssProvider,
+    ) {
+        parent::__construct($categoryService, $configurationService);
+    }
+
+    /**
      * Display homepage.
-     * 
+     *
      * @return Response
      */
     #[Route('/', name: 'homepage_show')]
     public function displayHome(): Response
     {
-        $homePageNewsPerCategory = ConfigurationService::get(
+        $homePageNewsPerCategory = (int) $this->configurationService->get(
             'homepage_news_per_category'
         );
 
-        $highlitedCategoryData = $this->categories[
-            array_key_first($this->categories)
-        ];
-        $highlitedNews = RssService::getNewsFromUrls(
-            $highlitedCategoryData['urls'], 
+        $highlitedCategoryName = array_key_first($this->categories);
+        if (! is_string($highlitedCategoryName)) {
+            throw $this->createNotFoundException('No categories configured.');
+        }
+
+        $highlitedCategoryData = $this->categories[$highlitedCategoryName];
+        $highlitedNews = $this->rssProvider->getNewsFromUrls(
+            $this->categoryUrls($highlitedCategoryData),
             $homePageNewsPerCategory
         );
 
@@ -56,47 +71,54 @@ class RssController extends BaseController
 
         $standardCategoriesNews = [];
         foreach ($standardCategories as $standardCategoryName => $standardCategory) {
-            $categoryNews = RssService::getNewsFromUrls(
-                $standardCategory['urls'], 
+            $categoryNews = $this->rssProvider->getNewsFromUrls(
+                $this->categoryUrls($standardCategory),
                 $homePageNewsPerCategory
             );
 
             $standardCategoriesNews[$standardCategoryName] = $categoryNews;
         }
 
-        return $this->render(
-            'home.html.twig', [
-            'categories' => $this->categories,
-            'highlitedCategory' => $highlitedCategoryData,
-            'highlitedCategoryName' => array_key_first($this->categories),
-            'highlitedNews' => $highlitedNews,
-            'standardCategories' => $standardCategories,
-            'standardCategoriesNews' => $standardCategoriesNews,
-            ]
+        return $this->withHttpCache(
+            $this->render(
+                'home.html.twig',
+                [
+                    'categories' => $this->categories,
+                    'highlitedCategory' => $highlitedCategoryData,
+                    'highlitedCategoryName' => $highlitedCategoryName,
+                    'highlitedNews' => $highlitedNews,
+                    'standardCategories' => $standardCategories,
+                    'standardCategoriesNews' => $standardCategoriesNews,
+                ]
+            )
         );
     }
 
     /**
      * Display RSS feed.
-     * 
+     *
      * @param Request $request      request data
      * @param string  $categoryName name of category
-     * 
+     *
      * @return Response
      */
     #[Route('/category/{categoryName}', name: 'category_show')]
     public function displayRss(Request $request, string $categoryName): Response
     {
-        $perPage = ConfigurationService::get('category_per_page');
-        $limit = $perPage * ConfigurationService::get('category_pages_number');
+        $perPage = max(1, (int) $this->configurationService->get('category_per_page'));
+        $limit = $perPage * max(1, (int) $this->configurationService->get('category_pages_number'));
         $pageNum = $request->query->getInt('p', 1);
 
         $categories = $this->categories;
 
+        if (! isset($this->categories[$categoryName])) {
+            throw $this->createNotFoundException('Category not found.');
+        }
+
         $selectedCategoryData = $this->categories[$categoryName];
 
-        $allNews = RssService::getNewsFromUrls(
-            $selectedCategoryData['urls'], 
+        $allNews = $this->rssProvider->getNewsFromUrls(
+            $this->categoryUrls($selectedCategoryData),
             $limit
         );
 
@@ -106,21 +128,45 @@ class RssController extends BaseController
         // Split news in pages.
         $allNews = array_chunk($allNews, $perPage);
 
-        if (array_key_exists($pageNum-1, $allNews)) {
-            $allNews = $allNews[$pageNum-1];
+        if (array_key_exists($pageNum - 1, $allNews)) {
+            $allNews = $allNews[$pageNum - 1];
         } else {
             $allNews = null;
         }
-        
-        return $this->render(
-            'rss.html.twig', [
-            'allNews' => $allNews,
-            'categories' => $categories,
-            'selectedCategory' => $selectedCategoryData,
-            'selectedCategoryName' => $categoryName,
-            'pagesCount' => $pagesCount,
-            'pageNum' => $pageNum,
-            ]
+
+        return $this->withHttpCache(
+            $this->render(
+                'rss.html.twig',
+                [
+                    'allNews' => $allNews,
+                    'categories' => $categories,
+                    'selectedCategory' => $selectedCategoryData,
+                    'selectedCategoryName' => $categoryName,
+                    'pagesCount' => $pagesCount,
+                    'pageNum' => $pageNum,
+                ]
+            )
         );
+    }
+
+    /**
+     * @param mixed $category category configuration
+     *
+     * @return string[]
+     */
+    private function categoryUrls(mixed $category): array
+    {
+        if (! is_array($category) || ! isset($category['urls']) || ! is_array($category['urls'])) {
+            return [];
+        }
+
+        $urls = [];
+        foreach ($category['urls'] as $url) {
+            if (is_string($url) && $url !== '') {
+                $urls[] = $url;
+            }
+        }
+
+        return $urls;
     }
 }

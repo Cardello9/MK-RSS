@@ -10,7 +10,7 @@
             {% for news in highlitedNews %}
                 {% set feedItem = news.feedItem %}
                 <div class="carousel-item {% if loop.index == 1 %}active{% endif %}">
-                    <img class="d-block w-100" src="{% if news.imageUrl %} {{ news.imageUrl }} {% else %} {{ asset('images/placeholder_large.svg') }} {% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}">
+                    <img class="d-block w-100" src="{% if news.imageUrl %} {{ news.imageUrl }} {% else %} {{ asset('images/placeholder_large.svg') }} {% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" {% if loop.index > 1 %}loading="lazy"{% endif %}>
                     <div class="carousel-caption">
                         <a href="{{ feedItem.link }}" target="_blank" title="{{ feedItem.title }}">{{ feedItem.title }}</a>
                         <p>{{ feedItem.description }}</p>

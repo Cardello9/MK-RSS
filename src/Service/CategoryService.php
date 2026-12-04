@@ -2,7 +2,7 @@
 /**
  * Service to get categories.
  * php version 8.2.4
- * 
+ *
  * @category Service
  * @package  MK\rss\Controller
  * @author   Maciej Kardel <maciej.kardel@gmail.com>
@@ -16,7 +16,7 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * Service enables getting categories from config.
- * 
+ *
  * @category Service
  * @package  MK\rss\Controller
  * @author   Maciej Kardel <maciej.kardel@gmail.com>
@@ -26,19 +26,34 @@ use Symfony\Component\Yaml\Yaml;
 class CategoryService
 {
     /**
+     * Parsed category configuration.
+     *
+     * @var mixed[]|null
+     */
+    private ?array $categories = null;
+
+    /**
      * Get categories from configuration.
-     * 
+     *
      * @return mixed[]
      */
-    public static function getCategories(): array
+    public function getCategories(): array
     {
-        $configFile = file_get_contents(__DIR__ .'/../../config/categories.yaml');
+        if ($this->categories !== null) {
+            return $this->categories;
+        }
 
-        if (!$configFile) {
-            return [];
+        $configFile = file_get_contents(__DIR__ . '/../../config/categories.yaml');
+
+        if (! $configFile) {
+            $this->categories = [];
+
+            return $this->categories;
         }
 
         $yaml = Yaml::parse($configFile);
-        return $yaml;
+        $this->categories = is_array($yaml) ? $yaml : [];
+
+        return $this->categories;
     }
 }
