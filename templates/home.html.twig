@@ -1,17 +1,17 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    <h1>MK RSS Feed</h1>
-    <h2>
+    <p class="page-lead">Your news source</p>
+    <h2 class="section-heading">
         <a href="{{ path('category_show', { categoryName: highlitedCategoryName }) }}" title="{{ highlitedCategory.title }}">{{ highlitedCategory.title }}</a>
     </h2>
-    <div id="carouselExampleControls" class="carousel slide mb-4" data-ride="carousel">
+    <div id="carouselExampleControls" class="carousel slide news-carousel mb-4" data-ride="carousel">
         <div class="carousel-inner">
             {% for news in highlitedNews %}
                 {% set feedItem = news.feedItem %}
                 <div class="carousel-item {% if loop.index == 1 %}active{% endif %}">
                     <img class="d-block w-100" src="{% if news.imageUrl %} {{ news.imageUrl }} {% else %} {{ asset('images/placeholder_large.svg') }} {% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}">
-                    <div class="carousel-caption d-none d-md-block">
+                    <div class="carousel-caption">
                         <a href="{{ feedItem.link }}" target="_blank" title="{{ feedItem.title }}">{{ feedItem.title }}</a>
                         <p>{{ feedItem.description }}</p>
                         <p class="copyright">{% if news.copyright %}{{ news.copyright }}{% endif %}</p>
@@ -29,7 +29,7 @@
         </a>
     </div>
     {% for standardCategoryName, standardCategory in standardCategories %}
-        <h2>
+        <h2 class="section-heading">
             <a href="{{ path('category_show', { categoryName: standardCategoryName }) }}" title="{{ standardCategory.title }}">{{ standardCategory.title }}</a>
         </h2>
         <div class="row">

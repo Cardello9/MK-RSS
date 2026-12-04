@@ -1,16 +1,20 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}{{ selectedCategory.title }} - MK RSS Feed{% endblock %}
+
 {% block body %}
-    <h1>{{ selectedCategory.title }}</h1>
-    <p>{{ selectedCategory.shortDescription }}</p>
+    <h1 class="page-title">{{ selectedCategory.title }}</h1>
+    <p class="page-lead">{{ selectedCategory.shortDescription }}</p>
     <div class="row">
         {% for news in allNews %}
             {% include 'components/singleNews.html.twig' with {'news': news} only %}
         {% endfor %}
         {% if allNews is null %}
-            <h2 class="text-center w-100 mb-5 h1">404</h2>
+            <div class="empty-state w-100">
+                <p class="empty-state-title">No articles on this page.</p>
+            </div>
         {% endif %}
     </div>
-    <p>{{ selectedCategory.fullDescription }}</p>
+    <p class="category-footer-text">{{ selectedCategory.fullDescription }}</p>
     {% include 'components/pagination.html.twig' %}
 {% endblock %}
