@@ -11,8 +11,8 @@ Runs on Symfony 6.3.8.
 
 ## Docker setup
 1. Ensure you have Docker installed
-2. Create file named "Dockerfile" (without extension)
-3. Paste this content into Dockerfile
+2. Create file named "dockerfile" (without extension)
+3. Paste this content into dockerfile
 ```
 FROM php:8.1-apache
 
