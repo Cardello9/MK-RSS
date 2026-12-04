@@ -16,22 +16,36 @@ Runs on Symfony 6.3.8.
 ```
 FROM php:8.1-apache
 
-RUN apt-get update && apt-get install -y git
-RUN git clone https://github.com/Cardello9/MK-RSS.git /var/www/html/
+RUN a2enmod rewrite
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends unzip libzip-dev \
+    && docker-php-ext-install zip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html
-
-COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
-RUN composer install --no-dev --optimize-autoloader
-
-ENV APACHE_DOCUMENT_ROOT=/var/www/html/public/
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/sites-available/*.conf
-RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' /etc/apache2/apache2.conf /etc/apache2/conf-available/*.conf
 ```
-4. Open terminal
-5. Run command "docker build --no-cache -t mk-rss ."
-6. Run command "docker run --name mk-rss -p 80:80 mk-rss"
-7. Open link "http://localhost/" in browser
+4. Create file named "docker-compose.yml"
+5. Paste this content into docker-compose.yml
+```
+services:
+  web:
+    build:
+      context: .
+      dockerfile: dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - ./public_html:/var/www/html
+
+```
+6. Open terminal
+7. Run command "docker compose up --build -d"
+8. Clone repository into "public_html" directory
+9. Run command "docker exec -it mk-rss-web-1 composer install" in "public_html"
+10. http://localhost:8080/public/
 
 ![Alt text](/public/screenshots/homepage_desktop.png?raw=true "Homepage - desktop")
 ![Alt text](/public/screenshots/homepage_mobile.png?raw=true "Homepage - mobile")
