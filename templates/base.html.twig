@@ -3,6 +3,7 @@
     <head>
         <meta charset="UTF-8">
         <title>{% block title %}MK RSS Feed - Your news source{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="description" content="RSS News Feed by Maciej Kardel. Displays newest information in different categories: technology, business, Europe, USA. Gathers news from various sources.">
         <link rel="icon" href="{{ asset('favicon.ico') }}">
         {% block stylesheets %}
@@ -17,27 +18,35 @@
     </head>
     <body>
         <header>
-            <nav class="navbar navbar-expand-lg custom-shadow navbar-dark">
-                <a class="navbar-brand" href="{{ path('homepage_show') }}" title="Home">MK</a>
-                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav">
-                        {% for categoryName, category in categories %}
-                            <li class="nav-item {% if selectedCategoryName is defined and categoryName == selectedCategoryName %}active{% endif %}">
-                                <a class="nav-link" href="{{ path('category_show', { categoryName: categoryName }) }}" title="Business">{{ category.title }}</a>
-                            </li>
-                        {% endfor %}
-                    </ul>
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <div class="container">
+                    <a class="navbar-brand" href="{{ path('homepage_show') }}" title="Home">MK <span class="navbar-brand-sub">RSS</span></a>
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarNav">
+                        <ul class="navbar-nav ml-auto">
+                            {% for categoryName, category in categories %}
+                                {% set isActive = selectedCategoryName is defined and categoryName == selectedCategoryName %}
+                                <li class="nav-item {% if isActive %}active{% endif %}">
+                                    <a class="nav-link" href="{{ path('category_show', { categoryName: categoryName }) }}" title="{{ category.title }}"{% if isActive %} aria-current="page"{% endif %}>{{ category.title }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
                 </div>
             </nav>
         </header>
-        <div class="container mt-4 mb-4">
+        <div class="container mt-4 mb-4 site-content">
             {% block body %}{% endblock %}
         </div>
-        <footer class="text-center text-white p-3 custom-shadow">
-            <p>Created by Maciej Kardel 2023 - {{ 'now' | date('Y') }}</p>
+        <footer>
+            <div class="container">
+                <div class="footer-inner">
+                    <p class="mb-0">Created by Maciej Kardel 2023 – {{ 'now' | date('Y') }}</p>
+                    <a href="{{ path('homepage_show') }}" title="Home">MK RSS Feed</a>
+                </div>
+            </div>
         </footer>
     </body>
 </html>

@@ -1,6 +1,18 @@
+html {
+    height: 100%;
+}
+
 body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background-color: #EEEEEE;
     font-family: "Times New Roman";
+}
+
+.site-content {
+    flex-grow: 1;
+    width: 100%;
 }
 
 h1, h2, h3, h4, h5, p, a {
@@ -11,24 +23,106 @@ a:hover {
     color: #8E1616;
 }
 
+header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
 header nav, footer {
     background-color: #1D1616;
 }
 
-.navbar-brand {
-    font-family: "Georgia";
+header nav {
+    border-bottom: 3px solid #8E1616;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
-footer p {
-    color: #EEEEEE;
+.navbar-brand {
+    font-family: "Georgia";
+    letter-spacing: 0.12em;
+    font-size: 1.4rem;
+    color: #EEEEEE !important;
+}
+
+.navbar-brand-sub {
+    font-size: 0.7em;
+    letter-spacing: 0.28em;
+    color: #D84040;
+    font-weight: 400;
+    margin-left: 0.15rem;
+}
+
+.navbar-toggler {
+    border: 1px solid rgba(238, 238, 238, 0.45);
+    padding: 0.35rem 0.55rem;
+}
+
+.navbar-toggler:focus {
+    outline: 0;
+    box-shadow: 0 0 0 0.15rem rgba(216, 64, 64, 0.45);
 }
 
 nav a {
     color: #EEEEEE;
 }
 
-nav a:hover, nav .active {
+.navbar-nav .nav-link {
+    color: #EEEEEE !important;
+    padding: 0.65rem 0.9rem;
+    position: relative;
+}
+
+.navbar-nav .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 0.35rem;
+    height: 2px;
+    background-color: #D84040;
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-item.active .nav-link {
+    color: #D84040 !important;
+}
+
+.navbar-nav .nav-link:hover::after,
+.navbar-nav .nav-item.active .nav-link::after {
+    transform: scaleX(1);
+}
+
+footer {
+    border-top: 3px solid #8E1616;
+    padding: 1.5rem 0;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+footer p,
+footer a {
+    color: #EEEEEE;
+    margin-bottom: 0;
+}
+
+footer a:hover {
     color: #D84040;
+}
+
+@media (max-width: 767.98px) {
+    .footer-inner {
+        flex-direction: column;
+        text-align: center;
+    }
 }
 
 .btn.btn-primary {
