@@ -44,8 +44,8 @@ services:
 6. Open terminal
 7. Run command "docker compose up --build -d"
 8. Clone repository into "public_html" directory
-9. Run command "docker exec -it mk-rss-web-1 composer install" in "public_html"
-10. http://localhost:8080/public/
+9. Run command to install composer dependencies, eg. "docker exec -it mk-rss-web-1 composer install" in "public_html"
+10. Open link http://localhost:8080/public/ in browser
 
 ![Alt text](/public/screenshots/homepage_desktop.png?raw=true "Homepage - desktop")
 ![Alt text](/public/screenshots/homepage_mobile.png?raw=true "Homepage - mobile")
