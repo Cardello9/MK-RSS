@@ -7,8 +7,13 @@
         <meta name="description" content="RSS News Feed by Maciej Kardel. Displays newest information in different categories: technology, business, Europe, USA. Gathers news from various sources.">
         <link rel="icon" href="{{ asset('favicon.ico') }}">
         {% block stylesheets %}
-            <link rel="stylesheet" href="{{ asset('libraries/bootstrap/css/bootstrap.min.css') }}">
-            <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+            <style>{% autoescape false %}{% include 'components/critical.css' %}{% endautoescape %}</style>
+            <link rel="preload" href="{{ asset('libraries/bootstrap/css/bootstrap.min.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+            <link rel="preload" href="{{ asset('css/custom.css') }}" as="style" onload="this.onload=null;this.rel='stylesheet'">
+            <noscript>
+                <link rel="stylesheet" href="{{ asset('libraries/bootstrap/css/bootstrap.min.css') }}">
+                <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
+            </noscript>
         {% endblock %}
         {% block extra_head %}{% endblock %}
 

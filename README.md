@@ -16,7 +16,7 @@ Runs on Symfony 7.4.
 ```
 FROM php:8.6-apache
 
-RUN a2enmod rewrite
+RUN a2enmod rewrite expires headers
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
@@ -52,7 +52,7 @@ services:
 
 ```
 6. Open terminal
-7. Run command "docker compose up --build -d"
+7. Run command "docker compose up --build -d" (rebuild after changing the dockerfile so Apache has rewrite, expires and headers)
 8. Clone repository into "public_html" directory
 9. Run command to install composer dependencies, eg. "docker exec -it mk-rss-web-1 composer install" in "public_html"
 10. Open link http://localhost:8080/public/ in browser

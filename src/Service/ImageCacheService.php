@@ -36,6 +36,7 @@ class ImageCacheService
      */
     private const VARIANTS = [
         'hero' => 1200,
+        'hero_sm' => 800,
         'card' => 640,
     ];
 
@@ -105,11 +106,71 @@ class ImageCacheService
     }
 
     /**
-     * @param string $variant hero or card
+     * @param string $variant hero, hero_sm or card
      */
     public function isValidVariant(string $variant): bool
     {
         return isset(self::VARIANTS[$variant]);
+    }
+
+    /**
+     * Downloads a remote image once and writes missing local variants.
+     *
+     * @param string   $sourceUrl original image URL
+     * @param string[] $variants  hero, hero_sm and/or card
+     */
+    public function warmup(string $sourceUrl, array $variants): void
+    {
+        $sourceUrl = trim($sourceUrl);
+        if ($sourceUrl === '' || ! $this->isSafeRemoteUrl($sourceUrl)) {
+            return;
+        }
+
+        $missing = [];
+        $hash = hash('sha256', $sourceUrl);
+        foreach ($variants as $variant) {
+            if (! $this->isValidVariant($variant)) {
+                continue;
+            }
+
+            $cached = $this->cachedPath($variant, $hash);
+            if (! $this->isUsableFile($cached)) {
+                $missing[] = $variant;
+            }
+        }
+
+        if ($missing === []) {
+            return;
+        }
+
+        $binary = $this->download($sourceUrl);
+        if ($binary === null) {
+            return;
+        }
+
+        foreach ($missing as $variant) {
+            $cached = $this->cachedPath($variant, $hash);
+            $this->ensureDirectory(dirname($cached));
+            $lockHandle = fopen(dirname($cached) . '/' . $hash . '.lock', 'c');
+            if ($lockHandle === false) {
+                continue;
+            }
+
+            try {
+                if (! flock($lockHandle, LOCK_EX)) {
+                    continue;
+                }
+
+                if ($this->isUsableFile($cached)) {
+                    continue;
+                }
+
+                $this->writeResized($binary, $cached, self::VARIANTS[$variant]);
+            } finally {
+                flock($lockHandle, LOCK_UN);
+                fclose($lockHandle);
+            }
+        }
     }
 
     /**
@@ -177,7 +238,7 @@ class ImageCacheService
 
     private function cachedPath(string $variant, string $hash): string
     {
-        return $this->cacheDir . '/media/cache/' . $variant . '/' . $hash . '.' . $this->extension();
+        return $this->cacheDir . '/media/cache/v2/' . $variant . '/' . $hash . '.' . $this->extension();
     }
 
     private function isUsableFile(string $path): bool
@@ -321,7 +382,7 @@ class ImageCacheService
         imagealphablending($image, true);
         imagesavealpha($image, true);
 
-        return imagewebp($image, $path, 78) === true;
+        return imagewebp($image, $path, 70) === true;
     }
 
     private function writeJpeg(GdImage $image, string $path): bool
@@ -342,7 +403,7 @@ class ImageCacheService
         imagealphablending($canvas, true);
         imagecopy($canvas, $image, 0, 0, 0, 0, $width, $height);
 
-        return imagejpeg($canvas, $path, 82) === true;
+        return imagejpeg($canvas, $path, 75) === true;
     }
 
     private function supportsWebp(): bool

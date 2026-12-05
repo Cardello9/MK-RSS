@@ -44,7 +44,7 @@ class MediaController extends AbstractController
 
     /**
      * @param Request $request request data
-     * @param string  $variant hero or card
+     * @param string  $variant hero, hero_sm or card
      * @param string  $hash    HMAC of the source URL
      * @param string  $ext     webp or jpg
      */
@@ -52,7 +52,7 @@ class MediaController extends AbstractController
         '/media/{variant}/{hash}.{ext}',
         name: 'media_show',
         requirements: [
-            'variant' => 'hero|card',
+            'variant' => 'hero|hero_sm|card',
             'hash' => '[a-f0-9]{64}',
             'ext' => 'webp|jpg',
         ]
@@ -70,9 +70,9 @@ class MediaController extends AbstractController
 
         $path = $this->imageCache->getCachedFile($variant, $sourceUrl);
         if ($path === null) {
-            $placeholder = $variant === 'hero'
-                ? 'images/placeholder_large.svg'
-                : 'images/placeholder.svg';
+            $placeholder = $variant === 'card'
+                ? 'images/placeholder.svg'
+                : 'images/placeholder_large.svg';
 
             return new RedirectResponse($this->assets->getUrl($placeholder), Response::HTTP_FOUND);
         }

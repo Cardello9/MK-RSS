@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use App\Service\CategoryService;
 use App\Service\ConfigurationService;
+use App\Service\ImageCacheService;
 use App\Service\RssProviderInterface;
 
 /**
@@ -34,11 +35,13 @@ class RssController extends BaseController
      * @param CategoryService       $categoryService      category configuration
      * @param ConfigurationService  $configurationService application configuration
      * @param RssProviderInterface  $rssProvider          RSS news provider
+     * @param ImageCacheService     $imageCache           local RSS image cache
      */
     public function __construct(
         CategoryService $categoryService,
         ConfigurationService $configurationService,
         private RssProviderInterface $rssProvider,
+        private ImageCacheService $imageCache,
     ) {
         parent::__construct($categoryService, $configurationService);
     }
@@ -65,6 +68,11 @@ class RssController extends BaseController
             $this->categoryUrls($highlitedCategoryData),
             $homePageNewsPerCategory
         );
+
+        $firstNews = $highlitedNews[0] ?? null;
+        if (is_array($firstNews) && isset($firstNews['imageUrl']) && is_string($firstNews['imageUrl'])) {
+            $this->imageCache->warmup($firstNews['imageUrl'], ['hero_sm', 'hero']);
+        }
 
         $standardCategories = $this->categories;
         array_shift($standardCategories);

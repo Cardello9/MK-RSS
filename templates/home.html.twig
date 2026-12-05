@@ -3,7 +3,7 @@
 {% block extra_head %}
     {% set firstNews = highlitedNews|first %}
     {% if firstNews and firstNews.imageUrl %}
-        <link rel="preload" as="image" href="{{ firstNews.imageUrl|cached_image('hero') }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ firstNews.imageUrl|cached_image('hero_sm') }}" imagesrcset="{{ firstNews.imageUrl|cached_image_srcset }}" imagesizes="(max-width: 767.98px) 100vw, min(1110px, 100vw)" fetchpriority="high">
     {% endif %}
 {% endblock %}
 
@@ -17,7 +17,11 @@
             {% for news in highlitedNews %}
                 {% set feedItem = news.feedItem %}
                 <div class="carousel-item {% if loop.index == 1 %}active{% endif %}">
-                    <img class="d-block w-100" src="{% if news.imageUrl %}{{ news.imageUrl|cached_image('hero') }}{% else %}{{ asset('images/placeholder_large.svg') }}{% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" width="1200" height="675"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                    {% if news.imageUrl %}
+                        <img class="d-block w-100" src="{{ news.imageUrl|cached_image('hero_sm') }}" srcset="{{ news.imageUrl|cached_image_srcset }}" sizes="(max-width: 767.98px) 100vw, min(1110px, 100vw)" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" width="1200" height="675"{% if loop.first %} fetchpriority="high" decoding="sync"{% else %} loading="lazy" decoding="async"{% endif %}>
+                    {% else %}
+                        <img class="d-block w-100" src="{{ asset('images/placeholder_large.svg') }}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" width="1200" height="675"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+                    {% endif %}
                     <div class="carousel-caption">
                         <a href="{{ feedItem.link }}" target="_blank" title="{{ feedItem.title }}">{{ feedItem.title }}</a>
                         <p>{{ feedItem.description }}</p>

@@ -12,7 +12,7 @@ framework:
         log: true
 
     assets:
-        version: '20261205'
+        version: '20261205lcp'
 
     http_client:
         default_options:

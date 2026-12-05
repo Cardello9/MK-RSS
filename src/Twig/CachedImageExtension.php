@@ -48,19 +48,20 @@ class CachedImageExtension extends AbstractExtension
     {
         return [
             new TwigFilter('cached_image', $this->cachedImage(...)),
+            new TwigFilter('cached_image_srcset', $this->cachedImageSrcset(...)),
         ];
     }
 
     /**
      * @param string|null $url     original image URL
-     * @param string      $variant hero or card
+     * @param string      $variant hero, hero_sm or card
      */
     public function cachedImage(?string $url, string $variant = 'card'): string
     {
         $url = is_string($url) ? trim($url) : '';
         if ($url === '' || ! $this->imageCache->isValidVariant($variant)) {
             return $this->assets->getUrl(
-                $variant === 'hero' ? 'images/placeholder_large.svg' : 'images/placeholder.svg'
+                $variant === 'card' ? 'images/placeholder.svg' : 'images/placeholder_large.svg'
             );
         }
 
@@ -73,5 +74,14 @@ class CachedImageExtension extends AbstractExtension
                 'u' => $this->imageCache->encodeUrl($url),
             ]
         );
+    }
+
+    /**
+     * @param string|null $url original image URL
+     */
+    public function cachedImageSrcset(?string $url): string
+    {
+        return $this->cachedImage($url, 'hero_sm') . ' 800w, '
+            . $this->cachedImage($url, 'hero') . ' 1200w';
     }
 }
