@@ -1,7 +1,7 @@
 <?php
 /**
  * Base Controller for front views.
- * php version 8.2.4
+ * php version 8.6
  *
  * @category Controller
  * @package  MK\rss\Controller

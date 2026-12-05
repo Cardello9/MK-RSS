@@ -1,7 +1,7 @@
 <?php
 /**
  * Contract for retrieving news from RSS sources.
- * php version 8.2.4
+ * php version 8.6
  *
  * @category Service
  * @package  MK\rss\Controller

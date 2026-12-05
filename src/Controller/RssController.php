@@ -1,7 +1,7 @@
 <?php
 /**
  * Displays front views.
- * php version 8.2.4
+ * php version 8.6
  *
  * @category Controller
  * @package  MK\rss\Controller
@@ -14,7 +14,7 @@ namespace App\Controller;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 use App\Service\CategoryService;
 use App\Service\ConfigurationService;
 use App\Service\RssProviderInterface;

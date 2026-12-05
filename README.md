@@ -1,10 +1,10 @@
 # MK-RSS
 Displays RSS Feed from external sources.
 
-Runs on Symfony 6.3.8.
+Runs on Symfony 7.4.
 
 ## Requirements
-1. PHP 8.1 or higher
+1. PHP 8.6 or higher
 2. Apache
 
 (Runs well on XAMPP, does not require database)
@@ -14,7 +14,7 @@ Runs on Symfony 6.3.8.
 2. Create file named "dockerfile" (without extension)
 3. Paste this content into dockerfile
 ```
-FROM php:8.1-apache
+FROM php:8.6-apache
 
 RUN a2enmod rewrite
 
