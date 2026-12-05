@@ -48,7 +48,7 @@ header nav {
 .navbar-brand-sub {
     font-size: 0.7em;
     letter-spacing: 0.28em;
-    color: #D84040;
+    color: #F27A7A;
     font-weight: 400;
     margin-left: 0.15rem;
 }
@@ -87,7 +87,7 @@ nav a {
 
 .navbar-nav .nav-link:hover,
 .navbar-nav .nav-item.active .nav-link {
-    color: #D84040 !important;
+    color: #F27A7A !important;
 }
 
 .navbar-nav .nav-link:hover::after,
@@ -115,7 +115,7 @@ footer a {
 }
 
 footer a:hover {
-    color: #D84040;
+    color: #F27A7A;
 }
 
 @media (max-width: 767.98px) {
@@ -131,7 +131,7 @@ footer a:hover {
 }
 
 .page-lead {
-    color: #6c6c6c;
+    color: #4a4a4a;
     font-size: 1.15rem;
     margin-bottom: 1.5rem;
 }
@@ -153,7 +153,7 @@ footer a:hover {
 }
 
 .category-footer-text {
-    color: #6c6c6c;
+    color: #4a4a4a;
     font-size: 0.95rem;
     margin-top: 0.5rem;
     margin-bottom: 0;
@@ -167,7 +167,7 @@ footer a:hover {
 .empty-state-title {
     font-family: Georgia, serif;
     font-size: 1.5rem;
-    color: #6c6c6c;
+    color: #4a4a4a;
     margin: 0;
 }
 
@@ -244,7 +244,7 @@ footer a:hover {
 }
 
 .card-meta {
-    color: #6c6c6c;
+    color: #4a4a4a;
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
 }
@@ -297,7 +297,7 @@ footer a:hover {
 }
 
 .news-carousel .carousel-caption a:hover {
-    color: #D84040;
+    color: #F27A7A;
 }
 
 .news-carousel .carousel-caption p {
@@ -310,7 +310,7 @@ footer a:hover {
 }
 
 .news-carousel .carousel-caption .copyright {
-    color: #A9A9A9;
+    color: #D4D4D4;
     font-size: 0.85rem;
     -webkit-line-clamp: 1;
     margin-bottom: 0;

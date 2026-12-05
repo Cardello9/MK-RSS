@@ -1,5 +1,12 @@
 {% extends 'base.html.twig' %}
 
+{% block extra_head %}
+    {% set firstNews = highlitedNews|first %}
+    {% if firstNews and firstNews.imageUrl %}
+        <link rel="preload" as="image" href="{{ firstNews.imageUrl|cached_image('hero') }}" fetchpriority="high">
+    {% endif %}
+{% endblock %}
+
 {% block body %}
     <p class="page-lead">Your news source</p>
     <h2 class="section-heading">
@@ -10,7 +17,7 @@
             {% for news in highlitedNews %}
                 {% set feedItem = news.feedItem %}
                 <div class="carousel-item {% if loop.index == 1 %}active{% endif %}">
-                    <img class="d-block w-100" src="{% if news.imageUrl %} {{ news.imageUrl }} {% else %} {{ asset('images/placeholder_large.svg') }} {% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" {% if loop.index > 1 %}loading="lazy"{% endif %}>
+                    <img class="d-block w-100" src="{% if news.imageUrl %}{{ news.imageUrl|cached_image('hero') }}{% else %}{{ asset('images/placeholder_large.svg') }}{% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" width="1200" height="675"{% if loop.first %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
                     <div class="carousel-caption">
                         <a href="{{ feedItem.link }}" target="_blank" title="{{ feedItem.title }}">{{ feedItem.title }}</a>
                         <p>{{ feedItem.description }}</p>

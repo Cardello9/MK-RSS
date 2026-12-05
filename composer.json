@@ -6,6 +6,7 @@
     "require": {
         "php": ">=8.6",
         "ext-ctype": "*",
+        "ext-gd": "*",
         "ext-iconv": "*",
         "symfony/asset": "7.4.*",
         "symfony/console": "7.4.*",

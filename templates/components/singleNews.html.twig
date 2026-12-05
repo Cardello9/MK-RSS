@@ -2,14 +2,14 @@
     {% set feedItem = news.feedItem %}
     <div class="card mb-0 custom-shadow h-100">
         <div class="card-img-container">
-            <img class="card-img-top" src="{% if news.imageUrl %} {{ news.imageUrl }} {% else %} {{ asset('images/placeholder.svg') }} {% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" loading="lazy">
+            <img class="card-img-top" src="{% if news.imageUrl %}{{ news.imageUrl|cached_image('card') }}{% else %}{{ asset('images/placeholder.svg') }}{% endif %}" alt="{{ feedItem.title }}" title="{{ feedItem.title }}" width="640" height="400" loading="lazy">
         </div>
         <div class="card-body">
             <p class="card-meta">{% if feedItem.pubDate is defined %}{{ feedItem.pubDate|date('d M Y') }}{% endif %}</p>
             <a class="card-title h5 mb-1" href="{{ feedItem.link }}" target="_blank" title="{{ feedItem.title }}">{{ feedItem.title }}</a>
             <p class="card-text">{{ feedItem.description }}</p>
             <p class="card-meta">{% if news.copyright %}{{ news.copyright }}{% endif %}</p>
-            <a href="{{ feedItem.link }}" class="btn btn-primary btn-lg mt-auto" target="_blank" title="{{ feedItem.title }}">Read more</a>
+            <a href="{{ feedItem.link }}" class="btn btn-primary btn-lg mt-auto" target="_blank" title="{{ feedItem.title }}">Read more<span class="sr-only">: {{ feedItem.title }}</span></a>
         </div>
     </div>
 </div>

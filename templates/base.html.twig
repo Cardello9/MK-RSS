@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
         <title>{% block title %}MK RSS Feed - Your news source{% endblock %}</title>
@@ -10,10 +10,11 @@
             <link rel="stylesheet" href="{{ asset('libraries/bootstrap/css/bootstrap.min.css') }}">
             <link rel="stylesheet" href="{{ asset('css/custom.css') }}">
         {% endblock %}
+        {% block extra_head %}{% endblock %}
 
         {% block javascripts %}
-            <script src="{{ asset('libraries/jquery/jquery-3.7.1.min.js') }}"></script>
-            <script src="{{ asset('libraries/bootstrap/js/bootstrap.min.js') }}"></script>
+            <script src="{{ asset('libraries/jquery/jquery-3.7.1.min.js') }}" defer></script>
+            <script src="{{ asset('libraries/bootstrap/js/bootstrap.min.js') }}" defer></script>
         {% endblock %}
     </head>
     <body>
@@ -37,9 +38,9 @@
                 </div>
             </nav>
         </header>
-        <div class="container mt-4 mb-4 site-content">
+        <main class="container mt-4 mb-4 site-content">
             {% block body %}{% endblock %}
-        </div>
+        </main>
         <footer>
             <div class="container">
                 <div class="footer-inner">

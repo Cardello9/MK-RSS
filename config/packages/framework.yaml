@@ -11,6 +11,9 @@ framework:
     php_errors:
         log: true
 
+    assets:
+        version: '20261205'
+
     http_client:
         default_options:
             timeout: 8
